@@ -31,6 +31,19 @@ function verify(text: string): void {
   if (text.includes("\n") || text.includes("\r")) {
     fail("review must be a single line");
   }
+  // The review must carry its verdict: a star rating, so it reads as a
+  // review and not just a complaint.
+  if (!/stars?/i.test(text)) {
+    fail('review never gives its star rating');
+  }
+  // No sloppy spacing: a review with double spaces reads as a typo.
+  if (/  /.test(text) || text !== text.trim()) {
+    fail("review has stray spacing");
+  }
+  // Valid UTF-8 round-trip (the em dash must survive byte-for-byte).
+  if (Buffer.from(text, "utf8").toString("utf8") !== text) {
+    fail("review is not valid UTF-8");
+  }
   // The joke must name the human's choices, not just the cat.
   for (const word of ["job", "keyboard"]) {
     if (!text.toLowerCase().includes(word)) {
